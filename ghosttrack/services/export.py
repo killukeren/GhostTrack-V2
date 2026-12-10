@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ghosttrack.core.config import history_file, output_dir
+from ghosttrack.core import config
+from ghosttrack.core.config import history_file, output_dir, private_dir, private_file
 from ghosttrack.services.geoip import GeoResult, LookupReport
 
 FORMATS = ("json", "csv", "geojson")
@@ -39,8 +41,7 @@ def to_geojson(report: LookupReport) -> dict:
 def write_export(report: LookupReport, fmt: str, directory: Path | None = None) -> Path:
     if fmt not in FORMATS:
         raise ValueError(f"unsupported format '{fmt}' (choose from {', '.join(FORMATS)})")
-    directory = directory or output_dir()
-    directory.mkdir(parents=True, exist_ok=True)
+    directory = private_dir(directory) if directory else output_dir()
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", report.target).strip("_")[:60] or "lookup"
     ext = "geojson" if fmt == "geojson" else fmt
     path = directory / f"ip_{slug}_{datetime.now():%Y%m%d_%H%M%S}.{ext}"
@@ -53,15 +54,20 @@ def write_export(report: LookupReport, fmt: str, directory: Path | None = None) 
             writer = csv.DictWriter(fh, fieldnames=_FIELDS)
             writer.writeheader()
             writer.writerows(_rows(report))
-    return path
+    return private_file(path)
 
 
 def log_history(kind: str, query: str, summary: str) -> None:
+    if not config.HISTORY_ENABLED:
+        return
     entry = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "type": kind, "query": query, "summary": summary}
     try:
-        with history_file().open("a", encoding="utf-8") as fh:
+        path = history_file()
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        private_file(path)
     except OSError:
         pass  # history is best-effort and must never break a lookup
 
@@ -77,3 +83,13 @@ def read_history(limit: int = 20) -> list[dict]:
         except ValueError:
             continue
     return entries
+
+
+def clear_history() -> int:
+    """Delete the history file; returns how many entries it held."""
+    path = history_file()
+    if not path.exists():
+        return 0
+    count = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    path.unlink()
+    return count

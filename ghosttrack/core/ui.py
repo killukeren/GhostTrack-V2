@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 _COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
@@ -43,6 +44,18 @@ _GHOST = r"""
 """
 
 
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+def sanitize(value: object) -> str:
+    """Make untrusted text (provider replies, EXIF, history) safe to print.
+
+    Control characters, including ESC, are replaced so remote data cannot clear the
+    screen, retitle the window or hide text with terminal escape sequences.
+    """
+    return _CONTROL_RE.sub("?", str(value))
+
+
 def clear() -> None:
     if sys.stdout.isatty():
         os.system("cls" if os.name == "nt" else "clear")
@@ -62,23 +75,23 @@ def header(title: str) -> None:
 
 
 def kv(label: str, value: object, width: int = 20) -> None:
-    print(f" {Wh}{label:<{width}}:{Gr} {value}{Rs}")
+    print(f" {Wh}{sanitize(label):<{width}}:{Gr} {sanitize(value)}{Rs}")
 
 
 def info(msg: str) -> None:
-    print(f" {Wh}[ {Cy}* {Wh}] {msg}{Rs}")
+    print(f" {Wh}[ {Cy}* {Wh}] {sanitize(msg)}{Rs}")
 
 
 def ok(msg: str) -> None:
-    print(f" {Wh}[ {Gr}+ {Wh}] {msg}{Rs}")
+    print(f" {Wh}[ {Gr}+ {Wh}] {sanitize(msg)}{Rs}")
 
 
 def warn(msg: str) -> None:
-    print(f" {Wh}[ {Ye}! {Wh}] {Ye}{msg}{Rs}")
+    print(f" {Wh}[ {Ye}! {Wh}] {Ye}{sanitize(msg)}{Rs}")
 
 
 def error(msg: str) -> None:
-    print(f" {Wh}[ {Re}! {Wh}] {Re}{msg}{Rs}")
+    print(f" {Wh}[ {Re}! {Wh}] {Re}{sanitize(msg)}{Rs}")
 
 
 def prompt(text: str) -> str:

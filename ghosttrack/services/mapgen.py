@@ -7,7 +7,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from ghosttrack.core.config import output_dir
+from ghosttrack.core.config import output_dir, private_dir, private_file
 
 _TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -59,9 +59,8 @@ def build_html(points: list[dict], title: str) -> str:
 
 
 def write_map(points: list[dict], title: str, name: str, directory: Path | None = None) -> Path:
-    directory = directory or output_dir()
-    directory.mkdir(parents=True, exist_ok=True)
+    directory = private_dir(directory) if directory else output_dir()
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_")[:60] or "map"
     path = directory / f"map_{slug}_{datetime.now():%Y%m%d_%H%M%S}.html"
     path.write_text(build_html(points, title), encoding="utf-8")
-    return path
+    return private_file(path)
