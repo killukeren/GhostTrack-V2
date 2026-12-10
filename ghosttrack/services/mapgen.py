@@ -24,8 +24,14 @@ _TEMPLATE = """<!DOCTYPE html>
 <script>
 const points = __POINTS__;
 const map = L.map('map');
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+// OpenStreetMap is the default. Its tile servers require a Referer, so open the
+// map with `--open` (served from http://127.0.0.1) instead of double-clicking a
+// file:// page. CARTO is offered as an alternative layer.
+const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+  {maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO'});
+L.control.layers({'OpenStreetMap': osm, 'CARTO Voyager': carto}).addTo(map);
 const group = [];
 points.forEach(p => {
   const m = L.marker([p.lat, p.lon]).addTo(map);

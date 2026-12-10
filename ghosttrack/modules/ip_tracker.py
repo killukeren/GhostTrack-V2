@@ -3,10 +3,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import webbrowser
 
 from ghosttrack.core import ui
-from ghosttrack.services import export, geoip, mapgen
+from ghosttrack.services import export, geoip, mapgen, mapserver
 
 NAME = "ip"
 TITLE = "IP Tracker"
@@ -16,7 +15,7 @@ HELP = "geolocate an IP address or domain (blank = your own IP)"
 def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("target", nargs="?", default="", help="IP address or domain")
     parser.add_argument("--map", action="store_true", help="write an interactive HTML map")
-    parser.add_argument("--open", action="store_true", help="open the map in a browser (implies --map)")
+    parser.add_argument("--open", action="store_true", help="serve the map locally and open it in a browser (implies --map)")
     parser.add_argument("--export", choices=export.FORMATS, help="export the result")
     parser.add_argument("--json", action="store_true", help="print raw JSON and nothing else")
 
@@ -66,11 +65,14 @@ def _finish(report: geoip.LookupReport, *, want_map: bool, open_map: bool, fmt: 
     if want_map or open_map:
         path = mapgen.write_map(_points(report), f"IP {report.ip}", report.ip)
         ui.ok(f"Map saved : {path}")
-        if open_map:
-            webbrowser.open(path.as_uri())
     if fmt:
         ui.ok(f"Export saved : {export.write_export(report, fmt)}")
     export.log_history("ip", report.target, f"{report.ip} -> {report.primary.place}")
+    if want_map or open_map:
+        if open_map:
+            mapserver.serve_and_open(path, ui.ok)
+        else:
+            ui.info("Tip: re-run with --open to view it (tiles need a local server, not file://).")
 
 
 def run(args: argparse.Namespace) -> int:

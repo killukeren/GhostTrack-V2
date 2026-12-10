@@ -2,12 +2,11 @@
 from __future__ import annotations
 
 import argparse
-import webbrowser
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from ghosttrack.core import ui
-from ghosttrack.services import export, geoip, mapgen
+from ghosttrack.services import export, geoip, mapgen, mapserver
 
 NAME = "exif"
 TITLE = "Photo EXIF GPS"
@@ -107,9 +106,9 @@ def run(args: argparse.Namespace) -> int:
                  "lines": [f"{k}: {v}" for k, v in result.meta.items()]}
         path = mapgen.write_map([point], f"Photo {result.path.name}", result.path.stem)
         ui.ok(f"Map saved : {path}")
-        if args.open:
-            webbrowser.open(path.as_uri())
     export.log_history("exif", str(result.path), f"{result.lat:.5f},{result.lon:.5f}")
+    if args.open:
+        mapserver.serve_and_open(path, ui.ok)
     return 0
 
 
