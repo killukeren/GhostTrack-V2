@@ -23,7 +23,7 @@ def run(args: argparse.Namespace | None = None) -> int:
         return 1
     ui.header("SHOW INFORMATION YOUR IP")
     print()
-    ui.ok(f"Your IP Address : {ui.Gr}{ip}")
+    ui.kv("Your IP Address", ip)
     return 0
 
 

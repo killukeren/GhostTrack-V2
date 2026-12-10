@@ -49,10 +49,14 @@ class SiteResult:
     status: str
 
 
+def _workers(value: str) -> int:
+    return max(1, min(int(value), 50))
+
+
 def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("username")
     parser.add_argument("--all", action="store_true", help="also list sites where it was not found")
-    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--workers", type=_workers, default=12, help="parallel requests, 1-50")
 
 
 def validate(username: str) -> str:

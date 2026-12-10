@@ -18,8 +18,14 @@ _FIELDS = ["provider", "ip", "lat", "lon", "city", "region", "country", "country
            "postal", "timezone", "isp", "org", "asn"]
 
 
+def _csv_safe(value: object) -> object:
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
 def _rows(report: LookupReport) -> list[dict]:
-    return [{k: v for k, v in asdict(r).items() if k in _FIELDS} for r in report.results]
+    return [{k: _csv_safe(v) for k, v in asdict(r).items() if k in _FIELDS} for r in report.results]
 
 
 def to_dict(report: LookupReport) -> dict:
@@ -73,6 +79,7 @@ def log_history(kind: str, query: str, summary: str) -> None:
 
 
 def read_history(limit: int = 20) -> list[dict]:
+    limit = max(1, min(limit, 1000))
     path = history_file()
     if not path.exists():
         return []

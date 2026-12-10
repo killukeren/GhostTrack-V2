@@ -28,3 +28,17 @@ def test_menu_invalid_then_exit(monkeypatch):
     answers = iter(["abc", "", "0"])
     monkeypatch.setattr("builtins.input", lambda *_: next(answers))
     assert cli.main([]) == 0
+
+
+def test_json_error_goes_to_stderr(capsys):
+    assert cli.main(["ip", "10.0.0.1", "--json"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == "" and "private" in captured.err
+
+
+def test_exif_menu_checks_file_before_asking(monkeypatch, capsys):
+    from ghosttrack.modules import exif_gps
+    answers = iter(["/no/such/file.jpg"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(answers))
+    exif_gps.interactive()
+    assert "not a file" in capsys.readouterr().out

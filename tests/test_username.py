@@ -37,3 +37,9 @@ def test_network_error_is_unknown(monkeypatch):
 def test_sites_have_no_duplicates():
     names = [s["name"] for s in u.SITES]
     assert len(names) == len(set(names))
+
+
+def test_workers_are_clamped():
+    assert u._workers("0") == 1
+    assert u._workers("-4") == 1
+    assert u._workers("5000") == 50

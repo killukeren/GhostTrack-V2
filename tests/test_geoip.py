@@ -46,7 +46,7 @@ def test_lookup_cross_checks_and_survives_provider_failure():
 
 
 def test_lookup_low_confidence_when_providers_disagree():
-    report = geoip.lookup("8.8.8.8", {"a": lambda ip: make("a", 0, 0),
+    report = geoip.lookup("8.8.8.8", {"a": lambda ip: make("a", 10, 10),
                                       "b": lambda ip: make("b", 40, 100)})
     assert report.confidence == "low"
 
@@ -72,3 +72,12 @@ def test_history_roundtrip():
     export.log_history("ip", "1.1.1.1", "x")
     export.log_history("ip", "2.2.2.2", "y")
     assert [e["query"] for e in export.read_history()] == ["1.1.1.1", "2.2.2.2"]
+
+
+@pytest.mark.parametrize("lat,lon", [(float("nan"), 1.0), (95.0, 10.0), (10.0, 190.0), (0.0, 0.0)])
+def test_unusable_provider_coordinates_are_dropped(lat, lon):
+    good = lambda ip: make("good", 1.0, 103.0)
+    bad = lambda ip: make("bad", lat, lon)
+    report = geoip.lookup("8.8.8.8", {"good": good, "bad": bad})
+    assert [r.provider for r in report.results] == ["good"]
+    assert "bad" in report.errors

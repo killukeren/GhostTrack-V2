@@ -14,6 +14,10 @@ class _SingleFileHandler(BaseHTTPRequestHandler):
         super().__init__(*args, **kwargs)
 
     def do_GET(self):
+        port = self.server.server_address[1]
+        if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            self.send_error(421)
+            return
         if self.path.split("?")[0] not in ("/", "/" + self._file.name):
             self.send_error(404)
             return

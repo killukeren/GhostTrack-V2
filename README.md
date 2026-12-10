@@ -37,8 +37,14 @@ ghosttrack history
 * **Export** to JSON, CSV or GeoJSON, plus a lookup **history** (menu 6).
 * Fixed: coordinates were truncated to integers, crashes on invalid input, sequential/untimed username checks.
 
-Files are saved in `~/.ghosttrack/` (override with `GHOSTTRACK_HOME`). Other env vars:
-`GHOSTTRACK_REGION` (default phone region, default `ID`), `GHOSTTRACK_TIMEOUT` (seconds), `IPINFO_TOKEN` (optional), `NO_COLOR`.
+Files are saved in `~/.ghosttrack/` (private: folders `700`, files `600`; override with `GHOSTTRACK_HOME`).
+The lookup history lives there too: turn it off with `GHOSTTRACK_NO_HISTORY=1` or wipe it with `ghosttrack history --clear`.
+Other env vars: `GHOSTTRACK_REGION` (default phone region, default `ID`), `GHOSTTRACK_TIMEOUT` (seconds), `IPINFO_TOKEN` (optional), `NO_COLOR`.
+
+`--open` serves the map from `127.0.0.1` for as long as the terminal waits, because OpenStreetMap tiles refuse pages opened straight from disk.
+
+### Privacy
+Looking up an IP or domain sends that IP to ipwho.is, ip-api.com (plain HTTP, free tier) and ipinfo.io; "Show Your IP" asks api.ipify.org. Phone numbers are analysed locally and photos never leave your machine.
 
 ### Project layout
 ```

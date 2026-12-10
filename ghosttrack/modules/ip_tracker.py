@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from ghosttrack.core import ui
 from ghosttrack.services import export, geoip, mapgen, mapserver
@@ -67,7 +68,8 @@ def _finish(report: geoip.LookupReport, *, want_map: bool, open_map: bool, fmt: 
         ui.ok(f"Map saved : {path}")
     if fmt:
         ui.ok(f"Export saved : {export.write_export(report, fmt)}")
-    export.log_history("ip", report.target, f"{report.ip} -> {report.primary.place}")
+    place = report.primary.place
+    export.log_history("ip", report.target, place if report.target == report.ip else f"{report.ip}, {place}")
     if want_map or open_map:
         if open_map:
             mapserver.serve_and_open(path, ui.ok)
@@ -79,7 +81,7 @@ def run(args: argparse.Namespace) -> int:
     try:
         report = geoip.lookup(args.target)
     except geoip.GeoError as exc:
-        ui.error(str(exc))
+        ui.error(str(exc), file=sys.stderr if args.json else None)
         return 1
     if args.json:
         print(json.dumps(export.to_dict(report), indent=2, ensure_ascii=False))

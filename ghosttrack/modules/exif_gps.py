@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,14 +55,16 @@ def extract(path: str | Path) -> ExifResult:
         raise ExifError("Pillow is required: pip install Pillow") from exc
     path = Path(path).expanduser()
     if not path.is_file():
-        raise ExifError(f"file not found: {path}")
+        raise ExifError(f"not a file: {path}")
     try:
         with Image.open(path) as img:
             exif = img.getexif()
             gps = dict(exif.get_ifd(_GPS_IFD)) if exif else {}
             sub = dict(exif.get_ifd(_EXIF_IFD)) if exif else {}
             base = dict(exif) if exif else {}
-    except (UnidentifiedImageError, OSError) as exc:
+    except Image.DecompressionBombError as exc:
+        raise ExifError("image is too large to open safely") from exc
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, struct.error) as exc:
         raise ExifError(f"not a readable image: {exc}") from exc
 
     result = ExifResult(path=path)
@@ -114,5 +117,8 @@ def run(args: argparse.Namespace) -> int:
 
 def interactive() -> None:
     image = ui.prompt("Path to photo :").strip("'\"")
+    if not Path(image).expanduser().is_file():
+        ui.error(f"not a file: {image}")
+        return
     want = ui.confirm("Generate interactive map?", default=True)
     run(argparse.Namespace(image=image, map=want, open=want and ui.confirm("Open it in your browser?")))

@@ -114,6 +114,13 @@ def resolve_target(target: str) -> tuple[str, str | None]:
     raise GeoError(f"{host} resolves only to private/reserved addresses")
 
 
+def _check_coords(r: GeoResult) -> None:
+    if not (math.isfinite(r.lat) and math.isfinite(r.lon)):
+        raise GeoError("provider returned invalid coordinates")
+    if not (-90 <= r.lat <= 90 and -180 <= r.lon <= 180) or (r.lat == 0 and r.lon == 0):
+        raise GeoError("provider returned no usable location")
+
+
 def _f(value: object) -> float:
     try:
         return float(value)
@@ -204,7 +211,9 @@ def lookup(target: str, providers: dict[str, Callable[[str], GeoResult]] | None 
     def run(item: tuple[str, Callable[[str], GeoResult]]):
         name, fn = item
         try:
-            return name, fn(ip), None
+            result = fn(ip)
+            _check_coords(result)
+            return name, result, None
         except (GeoError, http.HttpError) as exc:
             return name, None, str(exc)
 

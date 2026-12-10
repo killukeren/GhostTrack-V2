@@ -44,7 +44,7 @@ _GHOST = r"""
 """
 
 
-_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
 
 
 def sanitize(value: object) -> str:
@@ -86,8 +86,8 @@ def warn(msg: str) -> None:
     print(f" {Wh}[ {Ye}! {Wh}] {Ye}{sanitize(msg)}{Rs}")
 
 
-def error(msg: str) -> None:
-    print(f" {Wh}[ {Re}! {Wh}] {Re}{sanitize(msg)}{Rs}")
+def error(msg: str, file=None) -> None:
+    print(f" {Wh}[ {Re}! {Wh}] {Re}{sanitize(msg)}{Rs}", file=file)
 
 
 def prompt(text: str) -> str:

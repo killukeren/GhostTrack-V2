@@ -4,7 +4,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-DEFAULT_TIMEOUT = float(os.environ.get("GHOSTTRACK_TIMEOUT", "8"))
+def _timeout() -> float:
+    try:
+        value = float(os.environ.get("GHOSTTRACK_TIMEOUT", "8"))
+    except ValueError:
+        return 8.0
+    return value if value > 0 else 8.0
+
+
+DEFAULT_TIMEOUT = _timeout()
 DEFAULT_REGION = os.environ.get("GHOSTTRACK_REGION", "ID").upper()
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
