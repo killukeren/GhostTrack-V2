@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghosttrack"
+dynamic = ["version"]
+description = "OSINT toolkit: IP/domain geolocation, phone, username and photo EXIF location lookups"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["requests>=2.31", "phonenumbers>=8.13", "Pillow>=10.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+ghosttrack = "ghosttrack.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "ghosttrack.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["ghosttrack*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
