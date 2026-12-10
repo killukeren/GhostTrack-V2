@@ -16,17 +16,15 @@ HISTORY_ENABLED = os.environ.get("GHOSTTRACK_NO_HISTORY", "").lower() not in ("1
 
 
 def private_dir(path: Path) -> Path:
-    """Create ``path`` readable only by the current user (0700)."""
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         path.chmod(0o700)
-    except OSError:  # e.g. Windows or a directory we do not own
+    except OSError:
         pass
     return path
 
 
 def private_file(path: Path) -> Path:
-    """Restrict an existing file to the current user (0600)."""
     try:
         path.chmod(0o600)
     except OSError:
@@ -35,7 +33,6 @@ def private_file(path: Path) -> Path:
 
 
 def home_dir() -> Path:
-    """Directory holding outputs and history (GHOSTTRACK_HOME or ~/.ghosttrack)."""
     return Path(os.environ.get("GHOSTTRACK_HOME", Path.home() / ".ghosttrack"))
 
 

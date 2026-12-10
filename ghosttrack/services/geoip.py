@@ -55,8 +55,6 @@ class LookupReport:
         return self.results[0]
 
 
-# --------------------------------------------------------------------------- math
-
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     r = 6371.0088
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -74,13 +72,10 @@ def osm_url(lat: float, lon: float, zoom: int = 11) -> str:
     return f"https://www.openstreetmap.org/?mlat={lat:.6f}&mlon={lon:.6f}#map={zoom}/{lat:.6f}/{lon:.6f}"
 
 
-# ------------------------------------------------------------------------ targets
-
 _HOST_RE = re.compile(r"^(?=.{1,253}$)([A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")
 
 
 def public_ip() -> str:
-    """Return this machine's public IP address."""
     last: Exception | None = None
     for url in ("https://api.ipify.org?format=json", "https://ipwho.is/"):
         try:
@@ -94,7 +89,6 @@ def public_ip() -> str:
 
 
 def resolve_target(target: str) -> tuple[str, str | None]:
-    """Turn user input (IP, hostname or blank) into ``(ip, hostname_or_None)``."""
     target = target.strip()
     if not target:
         return public_ip(), None
@@ -113,18 +107,16 @@ def resolve_target(target: str) -> tuple[str, str | None]:
         infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
     except socket.gaierror as exc:
         raise GeoError(f"could not resolve {host}: {exc.strerror or exc}") from exc
-    addrs = sorted({i[4][0] for i in infos}, key=lambda a: ":" in a)  # prefer IPv4
+    addrs = sorted({i[4][0] for i in infos}, key=lambda a: ":" in a)  # ipv4 first
     for candidate in addrs:
         if ipaddress.ip_address(candidate).is_global:
             return candidate, host
     raise GeoError(f"{host} resolves only to private/reserved addresses")
 
 
-# ---------------------------------------------------------------------- providers
-
 def _f(value: object) -> float:
     try:
-        return float(value)  # type: ignore[arg-type]
+        return float(value)
     except (TypeError, ValueError) as exc:
         raise GeoError("provider returned no coordinates") from exc
 
@@ -153,7 +145,7 @@ def _ipwhois(ip: str) -> GeoResult:
 
 
 def _ipapi(ip: str) -> GeoResult:
-    # ip-api.com's free tier is HTTP only.
+    # free tier is http only
     d = http.get_json(f"http://ip-api.com/json/{ip}")
     if d.get("status") != "success":
         raise GeoError(d.get("message", "lookup failed"))
@@ -193,8 +185,6 @@ PROVIDERS: dict[str, Callable[[str], GeoResult]] = {
 }
 
 
-# ------------------------------------------------------------------------ lookup
-
 def _confidence(results: list[GeoResult]) -> tuple[float | None, str]:
     if len(results) < 2:
         return None, "single source"
@@ -208,7 +198,6 @@ def _confidence(results: list[GeoResult]) -> tuple[float | None, str]:
 
 
 def lookup(target: str, providers: dict[str, Callable[[str], GeoResult]] | None = None) -> LookupReport:
-    """Resolve ``target`` and query every provider concurrently."""
     providers = providers or PROVIDERS
     ip, hostname = resolve_target(target)
 
@@ -220,7 +209,7 @@ def lookup(target: str, providers: dict[str, Callable[[str], GeoResult]] | None 
             return name, None, str(exc)
 
     with ThreadPoolExecutor(max_workers=len(providers)) as pool:
-        outcomes = list(pool.map(run, providers.items()))  # keeps provider order
+        outcomes = list(pool.map(run, providers.items()))
     results = [r for _, r, _ in outcomes if r is not None]
     errors = {name: err for name, r, err in outcomes if r is None and err}
     if not results:

@@ -1,8 +1,4 @@
-"""Serve a generated map over http://127.0.0.1 so the browser sends a Referer.
-
-OpenStreetMap's tile servers refuse requests without a Referer, which is exactly
-what a page opened from file:// produces.
-"""
+"""Serve a generated map on 127.0.0.1 so the browser sends a Referer to the tile server."""
 from __future__ import annotations
 
 import threading
@@ -17,7 +13,7 @@ class _SingleFileHandler(BaseHTTPRequestHandler):
         self._file = file_path
         super().__init__(*args, **kwargs)
 
-    def do_GET(self):  # noqa: N802 (stdlib naming)
+    def do_GET(self):
         if self.path.split("?")[0] not in ("/", "/" + self._file.name):
             self.send_error(404)
             return
@@ -29,12 +25,11 @@ class _SingleFileHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, *args):  # keep the terminal clean
+    def log_message(self, *args):
         pass
 
 
 def start(path: Path) -> tuple[ThreadingHTTPServer, str]:
-    """Start serving only ``path`` on a free local port; returns (server, url)."""
     handler = partial(_SingleFileHandler, file_path=Path(path))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -42,7 +37,6 @@ def start(path: Path) -> tuple[ThreadingHTTPServer, str]:
 
 
 def serve_and_open(path: Path, announce) -> None:
-    """Open the map in the browser and keep serving until the user presses Enter/Ctrl+C."""
     server, url = start(path)
     try:
         announce(f"Map served at {url}  (local only)")

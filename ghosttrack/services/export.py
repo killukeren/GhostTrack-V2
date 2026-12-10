@@ -69,7 +69,7 @@ def log_history(kind: str, query: str, summary: str) -> None:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
         private_file(path)
     except OSError:
-        pass  # history is best-effort and must never break a lookup
+        pass
 
 
 def read_history(limit: int = 20) -> list[dict]:
@@ -86,7 +86,6 @@ def read_history(limit: int = 20) -> list[dict]:
 
 
 def clear_history() -> int:
-    """Delete the history file; returns how many entries it held."""
     path = history_file()
     if not path.exists():
         return 0

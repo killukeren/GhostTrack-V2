@@ -19,7 +19,7 @@ def test_write_map(tmp_path):
 def test_osm_is_default_layer_and_carto_optional():
     html = mapgen.build_html([{"label": "a", "lat": 1, "lon": 2}], "T")
     assert html.index("tile.openstreetmap.org") < html.index("basemaps.cartocdn.com")
-    assert ".addTo(map);\nconst carto" in html  # only OSM is added by default
+    assert ".addTo(map);\nconst carto" in html
 
 
 def test_local_server_serves_only_the_map(tmp_path):

@@ -1,8 +1,4 @@
-"""GhostTrack - OSINT toolkit for IP, phone, username and photo location lookups.
-
-Original project by HunxByts. This package is a modular rewrite that keeps the
-original menu functionality and adds location-focused tooling.
-"""
+"""GhostTrack: OSINT lookups for IP, phone, username and photo locations. Original by HunxByts."""
 
 __version__ = "3.0.0"
 __author__ = "HunxByts"

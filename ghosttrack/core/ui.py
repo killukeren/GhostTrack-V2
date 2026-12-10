@@ -48,11 +48,7 @@ _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
 def sanitize(value: object) -> str:
-    """Make untrusted text (provider replies, EXIF, history) safe to print.
-
-    Control characters, including ESC, are replaced so remote data cannot clear the
-    screen, retitle the window or hide text with terminal escape sequences.
-    """
+    """Replace control characters so untrusted text can't inject terminal escapes."""
     return _CONTROL_RE.sub("?", str(value))
 
 

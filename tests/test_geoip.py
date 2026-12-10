@@ -16,7 +16,7 @@ def test_haversine_known_distance():
 
 
 def test_maps_url_keeps_decimal_precision():
-    # regression: the original tool truncated coordinates with int()
+    # the old script cut coordinates with int()
     assert "37.339394,-121.894955" in geoip.maps_url(37.3393939, -121.8949553)
 
 

@@ -1,4 +1,4 @@
-"""Shared HTTP session: timeouts, retries and a sane User-Agent."""
+"""Shared HTTP session with timeouts and retries."""
 from __future__ import annotations
 
 from typing import Any

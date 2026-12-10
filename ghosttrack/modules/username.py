@@ -13,8 +13,7 @@ NAME = "username"
 TITLE = "Username Tracker"
 HELP = "look for a username on social networks"
 
-# reliable=False: the site returns 200 (or blocks bots) regardless of whether the
-# profile exists, so a 200 is only reported as "possible".
+# reliable=False: site answers 200 even for missing profiles
 SITES: list[dict] = [
     {"name": "Facebook", "url": "https://www.facebook.com/{}", "reliable": False},
     {"name": "Twitter/X", "url": "https://twitter.com/{}", "reliable": False},
@@ -74,7 +73,7 @@ def check_site(site: dict, username: str) -> SiteResult:
         return SiteResult(site["name"], url, FOUND if site["reliable"] else POSSIBLE)
     if code in (404, 410):
         return SiteResult(site["name"], url, NOT_FOUND)
-    return SiteResult(site["name"], url, UNKNOWN)  # 403/429/999 etc: blocked or rate limited
+    return SiteResult(site["name"], url, UNKNOWN)  # 403/429/999: blocked or rate limited
 
 
 def check_username(username: str, sites: list[dict] | None = None, workers: int = 12) -> list[SiteResult]:

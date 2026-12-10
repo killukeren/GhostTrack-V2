@@ -24,9 +24,7 @@ _TEMPLATE = """<!DOCTYPE html>
 <script>
 const points = __POINTS__;
 const map = L.map('map');
-// OpenStreetMap is the default. Its tile servers require a Referer, so open the
-// map with `--open` (served from http://127.0.0.1) instead of double-clicking a
-// file:// page. CARTO is offered as an alternative layer.
+// osm tiles need a referer, so open via --open (http://127.0.0.1), not file://
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
 const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
@@ -46,7 +44,6 @@ else map.fitBounds(L.featureGroup(group).getBounds().pad(0.3));
 
 
 def build_html(points: list[dict], title: str) -> str:
-    """Render the map. ``points`` need lat, lon, label; optional lines, radius_m."""
     safe = []
     for p in points:
         lines = [f"<b>{escape(str(p['label']))}</b>"]
