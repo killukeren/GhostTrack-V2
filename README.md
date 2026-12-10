@@ -4,27 +4,53 @@ Useful tool to track location or mobile number, so this tool can be called osint
 <img src="https://github.com/HunxByts/GhostTrack/blob/main/asset/bn.png"/>
 
 New update :
-```Version 2.2```
+```Version 3.0.0``` - modular rewrite, multi-provider IP geolocation, interactive maps, photo EXIF GPS.
 
-### Instalation on Linux (deb)
-```
-sudo apt-get install git
-sudo apt-get install python3
-```
+> Use only on targets you are authorised to investigate. IP geolocation is city/ISP level, never an exact address.
 
-### Instalation on Termux
-```
-pkg install git
-pkg install python3
-```
-
-### Usage Tool
+### Installation (Linux / Termux / macOS / Windows)
 ```
 git clone https://github.com/HunxByts/GhostTrack.git
 cd GhostTrack
 pip3 install -r requirements.txt
-python3 GhostTR.py
+python3 GhostTR.py            # interactive menu (same as before)
 ```
+Optional: `pip3 install .` gives you a `ghosttrack` command.
+
+### Command line mode
+```
+ghosttrack ip 8.8.8.8 --map --export geojson   # or: python3 GhostTR.py ip ...
+ghosttrack ip github.com --open                # domain -> IP -> map in your browser
+ghosttrack ip                                  # blank = your own public IP
+ghosttrack ip 1.1.1.1 --json                   # machine-readable output
+ghosttrack exif photo.jpg --map                # GPS from photo metadata
+ghosttrack phone +6281xxxxxxxxx [--region ID]
+ghosttrack username someone [--all]
+ghosttrack history
+```
+
+### What's new for location tracking
+* **Multi-provider IP lookup** (ipwho.is, ip-api.com, ipinfo.io) queried in parallel, with a provider comparison and a confidence rating based on how far the answers disagree.
+* **Interactive map** (`--map`): standalone Leaflet/OpenStreetMap HTML page with a marker per provider.
+* **Domain support**: hostnames are resolved before lookup; private/reserved IPs are rejected.
+* **Photo EXIF GPS** (menu 5): reads coordinates and camera metadata from a photo.
+* **Export** to JSON, CSV or GeoJSON, plus a lookup **history** (menu 6).
+* Fixed: coordinates were truncated to integers, crashes on invalid input, sequential/untimed username checks.
+
+Files are saved in `~/.ghosttrack/` (override with `GHOSTTRACK_HOME`). Other env vars:
+`GHOSTTRACK_REGION` (default phone region, default `ID`), `GHOSTTRACK_TIMEOUT` (seconds), `IPINFO_TOKEN` (optional), `NO_COLOR`.
+
+### Project layout
+```
+GhostTR.py             launcher (backward compatible)
+ghosttrack/
+  cli.py               menu + argparse sub-commands
+  core/                config, shared HTTP session, terminal UI
+  services/            geoip (providers), mapgen, export/history
+  modules/             ip_tracker, my_ip, phone, username, exif_gps, history
+tests/                 pytest suite (python -m pytest)
+```
+Development: `pip install -r requirements-dev.txt && python -m pytest`
 
 Display on the menu ```IP Tracker```
 
