@@ -1,0 +1,759 @@
+# GhostTrack site rules
+#
+# Every entry MUST carry an honest detection rule. There is no
+# "HTTP 200 means found" shortcut anywhere.
+#
+# Rule types (check.type):
+#   status_code   -> found when the code is listed in found_codes
+#   message       -> found when the body contains none of not_found_msgs
+#                    (optional found_msgs must appear before "found" is claimed)
+#   response_url  -> found when the final URL contains none of not_found_urls
+#   title         -> reads <title> / og:title; must_contain proves the profile
+#   api           -> reads JSON, walks json_pointer, compares found_values
+#   combine       -> several signals, all must agree
+#
+# Other fields:
+#   regex_check        : username must match, otherwise the site is skipped
+#   disabled           : true when no rule can be trusted at all.
+#                        A disabled site is NEVER reported as found.
+#   requires_auth      : true when the site only answers after login.
+#                        Runs automatically once `--cookies` is supplied.
+#   unreliable         : true when the rule sometimes changes; result is tentative
+#   username_claimed   : an account that definitely exists, used by `selftest`
+#   username_unclaimed : a name that definitely does not, used by `selftest`
+#
+# Whenever `ghosttrack selftest` reports a broken rule, fix it or mark the site
+# disabled. A broken rule produces false positives.
+
+sites:
+  - name: GitHub
+    url: https://github.com/{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: torvalds
+    username_unclaimed: zzq9xnoex9481
+
+  - name: GitLab
+    url: https://gitlab.com/{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9_.-]{1,255}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: gitlab
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Bitbucket
+    url: https://bitbucket.org/{}/
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'API requires OAuth; the public endpoint returns 404 for every user'
+    unreliable: true
+    username_claimed: atlassian
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Codeberg
+    url: https://codeberg.org/{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9_.-]{1,40}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: codeberg
+    username_unclaimed: zzq9xnoex9481
+
+  - name: SourceHut
+    url: https://sr.ht/~{}
+    tags: [dev]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: sir
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Launchpad
+    url: https://launchpad.net/~{}
+    tags: [dev]
+    disabled: true
+    disabled_reason: 'API returns 403/404 inconsistently; accounts cannot be distinguished'
+    username_claimed: ubuntu
+    username_unclaimed: zzq9xnoex9481
+
+  - name: PyPI
+    url: https://pypi.org/user/{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9._-]{1,50}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: django
+    username_unclaimed: zzq9xnoex9481
+
+  - name: npm
+    url: https://www.npmjs.com/~{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9._-]{1,50}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: npm
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Docker Hub
+    url: https://hub.docker.com/u/{}
+    tags: [dev]
+    regex_check: '^[a-z0-9_-]{4,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: library
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Stack Overflow
+    url: https://stackoverflow.com/users/{}
+    api_url: https://api.stackexchange.com/2.3/users?inname={u}&site=stackoverflow
+    tags: [dev]
+    check:
+      type: api
+      json_pointer: 'items'
+    username_claimed: jon-skeet
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Hacker News
+    url: https://news.ycombinator.com/user?id={}
+    tags: [dev]
+    check:
+      type: message
+      not_found_msgs: ['no such user']
+    username_claimed: pg
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Dev.to
+    url: https://dev.to/{}
+    tags: [dev, blog]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: ben
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Hashnode
+    url: https://hashnode.com/@{}
+    tags: [dev, blog]
+    check:
+      type: message
+      not_found_msgs: ['user not found']
+    unreliable: true
+    username_claimed: hashnode
+    username_unclaimed: zzq9xnoex9481
+
+  - name: CodePen
+    url: https://codepen.io/{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: chriscoyier
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Replit
+    url: https://replit.com/@{}
+    tags: [dev]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: repl
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Glitch
+    url: https://glitch.com/@{}
+    tags: [dev]
+    disabled: true
+    disabled_reason: 'every path returns 200; a login is required'
+
+  - name: Keybase
+    url: https://keybase.io/{}
+    tags: [dev, identity]
+    regex_check: '^[a-zA-Z0-9_]{2,16}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: chris
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Kaggle
+    url: https://www.kaggle.com/{}
+    tags: [dev, data]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: kaggle
+    username_unclaimed: zzq9xnoex9481
+
+  - name: LeetCode
+    url: https://leetcode.com/{}
+    tags: [dev, competitive]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: leetcode
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Codeforces
+    url: https://codeforces.com/profile/{}
+    api_url: https://codeforces.com/api/user.info?handles={u}
+    tags: [dev, competitive]
+    regex_check: '^[A-Za-z0-9_.-]{1,24}$'
+    check:
+      type: api
+      json_pointer: 'status'
+      found_values: ['OK']
+    username_claimed: tourist
+    username_unclaimed: zzq9xnoex9481
+
+  - name: HackerOne
+    url: https://hackerone.com/{}
+    tags: [security]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check:
+      type: response_url
+      not_found_urls: ['/{u}']
+    unreliable: true
+    username_claimed: yassine
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Bugcrowd
+    url: https://bugcrowd.com/{}
+    tags: [security]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: bugcrowd
+    username_unclaimed: zzq9xnoex9481
+
+  - name: TryHackMe
+    url: https://tryhackme.com/p/{}
+    tags: [security]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: tryhackme
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Hack The Box
+    url: https://app.hackthebox.com/profile/{}
+    tags: [security]
+    disabled: true
+    disabled_reason: 'profile needs a numeric id, not a username'
+
+  - name: CTFtime
+    url: https://ctftime.org/user/{}
+    tags: [security]
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: 1
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Reddit
+    url: https://www.reddit.com/user/{}
+    tags: [social, forum]
+    regex_check: '^[A-Za-z0-9_-]{3,20}$'
+    disabled: true
+    disabled_reason: 'API rejects non-browser clients (403) from this network'
+    username_claimed: spez
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Telegram
+    url: https://t.me/{}
+    api_url: https://t.me/{u}
+    tags: [social, messaging]
+    check:
+      type: title
+      not_found_msgs: ['telegram: contact @']
+    username_claimed: telegram
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Pinterest
+    url: https://www.pinterest.com/{}
+    tags: [social]
+    regex_check: '^[A-Za-z0-9_]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: pinterest
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Tumblr
+    url: https://{}.tumblr.com/
+    api_url: https://{u}.tumblr.com/api/read/json
+    tags: [social, blog]
+    regex_check: '^[A-Za-z0-9_-]{1,32}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: staff
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Facebook
+    url: https://www.facebook.com/{u}
+    tags: [social]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+    username_claimed: zuck
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Instagram
+    url: https://www.instagram.com/{u}/?__d=11
+    tags: [social]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+    username_claimed: schacii_id
+    username_unclaimed: zzq9xnoex9481
+
+  - name: X / Twitter
+    url: https://x.com/{u}
+    tags: [social]
+    check:
+      type: title
+      must_contain: ['{u}', '@']
+    requires_auth: true
+
+  - name: Threads
+    url: https://www.threads.net/@{u}
+    tags: [social]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+
+  - name: LinkedIn
+    url: https://www.linkedin.com/in/{u}/
+    tags: [social, professional]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+
+  - name: TikTok
+    url: https://www.tiktok.com/@{}
+    tags: [social, video]
+    disabled: true
+    disabled_reason: 'internal endpoint needs signed parameters; the body is empty'
+    unreliable: true
+    username_claimed: tiktok
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Snapchat
+    url: https://www.snapchat.com/add/{u}
+    tags: [social]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+
+  - name: Mastodon (mastodon.social)
+    url: https://mastodon.social/@{}
+    tags: [social, federated]
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: mastodon
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Bluesky
+    url: https://bsky.app/profile/{}.bsky.social
+    tags: [social, federated]
+    disabled: true
+    disabled_reason: 'the fixture handle does not resolve; a real actor handle is needed'
+    username_claimed: bsky
+    username_unclaimed: zzq9xnoex9481
+
+  - name: VK
+    url: https://vk.com/{}
+    tags: [social]
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: vk
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Quora
+    url: https://www.quora.com/profile/{u}
+    tags: [social, qa]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+
+  - name: Goodreads
+    url: https://www.goodreads.com/{}
+    tags: [social, books]
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: goodreads
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Letterboxd
+    url: https://letterboxd.com/{}
+    tags: [social, film]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'RSS returns 404 for every user, including existing ones'
+    username_claimed: letterboxd
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Last.fm
+    url: https://www.last.fm/user/{}
+    tags: [music]
+    regex_check: '^[A-Za-z0-9_-]{2,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: lastfm
+    username_unclaimed: zzq9xnoex9481
+
+  - name: SoundCloud
+    url: https://soundcloud.com/{}
+    tags: [music]
+    regex_check: '^[A-Za-z0-9_-]{3,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: soundcloud
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Mixcloud
+    url: https://www.mixcloud.com/{}
+    api_url: https://api.mixcloud.com/{u}/
+    tags: [music]
+    check:
+      type: api
+      json_pointer: 'username'
+    username_claimed: mixcloud
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Spotify
+    url: https://open.spotify.com/user/{}
+    tags: [music]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: spotify
+    username_unclaimed: zzq9xnoex9481
+
+  - name: YouTube
+    url: https://www.youtube.com/@{}
+    tags: [video]
+    regex_check: '^[A-Za-z0-9_.-]{3,30}$'
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: youtube
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Vimeo
+    url: https://vimeo.com/{}
+    tags: [video]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'API v2 was shut down (503)'
+    username_claimed: vimeo
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Twitch
+    url: https://www.twitch.tv/{}
+    tags: [video, streaming]
+    regex_check: '^[A-Za-z0-9_]{4,25}$'
+    disabled: true
+    disabled_reason: 'page loads data via JavaScript; markers differ between requests'
+    username_claimed: twitch
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Dailymotion
+    url: https://www.dailymotion.com/{}
+    api_url: https://api.dailymotion.com/user/{u}
+    tags: [video]
+    check:
+      type: api
+      json_pointer: 'id'
+    username_claimed: dailymotion
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Behance
+    url: https://www.behance.net/{}
+    tags: [design]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: behance
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Dribbble
+    url: https://dribbble.com/{}
+    tags: [design]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: dribbble
+    username_unclaimed: zzq9xnoex9481
+
+  - name: DeviantArt
+    url: https://www.deviantart.com/{}
+    tags: [design, art]
+    disabled: true
+    disabled_reason: 'blocks non-browser clients inconsistently'
+    username_claimed: deviantart
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Flickr
+    url: https://www.flickr.com/people/{}
+    tags: [photo]
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: flickr
+    username_unclaimed: zzq9xnoex9481
+
+  - name: 500px
+    url: https://500px.com/p/{}
+    tags: [photo]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: 500px
+    username_unclaimed: zzq9xnoex9481
+
+  - name: EyeEm
+    url: https://www.eyeem.com/u/{}
+    tags: [photo]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: eyeem
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Medium
+    url: https://medium.com/@{}
+    tags: [blog]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: medium
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Substack
+    url: https://{}.substack.com
+    tags: [blog]
+    regex_check: '^[a-z0-9-]{1,40}$'
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: substack
+    username_unclaimed: zzq9xnoex9481
+
+  - name: WordPress.com
+    url: https://{}.wordpress.com
+    tags: [blog]
+    regex_check: '^[a-z0-9-]{1,50}$'
+    check:
+      type: response_url
+      not_found_urls: ['/typo']
+    username_claimed: wordpress
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Blogger
+    url: https://{}.blogspot.com
+    tags: [blog]
+    regex_check: '^[a-z0-9-]{1,50}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: google
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Product Hunt
+    url: https://www.producthunt.com/@{}
+    tags: [startup]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: rrhoover
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Steam
+    url: https://steamcommunity.com/id/{}
+    tags: [gaming]
+    regex_check: '^[A-Za-z0-9_-]{2,32}$'
+    check:
+      type: message
+      not_found_msgs: ['could not be found']
+    username_claimed: gabe
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Roblox
+    url: https://www.roblox.com/users/profile?username={}
+    tags: [gaming]
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: roblox
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Chess.com
+    url: https://www.chess.com/member/{}
+    tags: [gaming]
+    regex_check: '^[A-Za-z0-9_-]{1,25}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: magnuscarlsen
+    username_unclaimed: zzq9xnoex9481
+
+  - name: itch.io
+    url: https://{}.itch.io/
+    tags: [gaming]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: itch
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Speedrun.com
+    url: https://www.speedrun.com/user/{}
+    api_url: https://www.speedrun.com/api/v1/users?lookup={u}
+    tags: [gaming]
+    check:
+      type: api
+      json_pointer: 'data'
+    username_claimed: speedrun
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Kaskus
+    url: https://www.kaskus.co.id/@{}
+    tags: [id, forum]
+    regex_check: '^[A-Za-z0-9_.-]{3,30}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: kaskus
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Tokopedia
+    url: https://www.tokopedia.com/{}
+    tags: [id, marketplace]
+    regex_check: '^[A-Za-z0-9_.-]{3,60}$'
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: tokopedia
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Bukalapak
+    url: https://www.bukalapak.com/u/{}
+    tags: [id, marketplace]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: bukalapak
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Shopee
+    url: https://shopee.co.id/{u}
+    tags: [id, marketplace]
+    check:
+      type: title
+      must_contain: ['{u}']
+    requires_auth: true
+
+  - name: Kompasiana
+    url: https://www.kompasiana.com/{}
+    tags: [id, blog]
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: kompasiana
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Blogspot Indonesia
+    url: https://{}.blogspot.co.id
+    tags: [id, blog]
+    regex_check: '^[a-z0-9-]{1,50}$'
+    disabled: true
+    disabled_reason: 'redirects by language, not by blog existence; the result is unreliable'
+    username_claimed: contoh
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Pikiran Rakyat Community
+    url: https://www.pikiran-rakyat.com/blog/{}
+    tags: [id, blog]
+    disabled: true
+    disabled_reason: 'URL structure is not stable'
+
+  - name: IDN Times
+    url: https://www.idntimes.com/@{}
+    tags: [id, media]
+    disabled: true
+    disabled_reason: 'requires a session'
+
+  - name: Gravatar
+    url: https://gravatar.com/{}
+    tags: [identity]
+    disabled: true
+    disabled_reason: 'md5-hash based; handled by the email module'
+
+  - name: AboutMe
+    url: https://about.me/{}
+    tags: [identity]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check: { type: status_code, found_codes: [200] }
+    username_claimed: aboutme
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Linktree
+    url: https://linktr.ee/{}
+    tags: [identity]
+    regex_check: '^[A-Za-z0-9_-]{1,30}$'
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: linktree
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Patreon
+    url: https://www.patreon.com/{}
+    tags: [funding]
+    check: { type: status_code, found_codes: [200] }
+    unreliable: true
+    username_claimed: patreon
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Ko-fi
+    url: https://ko-fi.com/{}
+    tags: [funding]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    username_claimed: kofi
+    username_unclaimed: zzq9xnoex9481
+
+  - name: BuyMeACoffee
+    url: https://www.buymeacoffee.com/{}
+    tags: [funding]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: buymeacoffee
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Duolingo
+    url: https://www.duolingo.com/profile/{}
+    api_url: https://www.duolingo.com/2017-06-30/users?username={u}
+    tags: [learning]
+    regex_check: '^[A-Za-z0-9_-]{2,30}$'
+    check:
+      type: api
+      json_pointer: 'users'
+    username_claimed: duolingo
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Strava
+    url: https://www.strava.com/athletes/{}
+    tags: [fitness]
+    disabled: true
+    disabled_reason: 'URL needs a numeric athlete id'
+
+  - name: AllTrails
+    url: https://www.alltrails.com/members/{}
+    tags: [outdoors]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: alltrails
+    username_unclaimed: zzq9xnoex9481
+
+  - name: Foursquare
+    url: https://foursquare.com/user/{}
+    tags: [places]
+    disabled: true
+    disabled_reason: 'URL needs a numeric user id'
+
+  - name: Trello
+    url: https://trello.com/{}
+    tags: [productivity]
+    disabled: true
+    disabled_reason: 'page is rendered by JavaScript; the HTML cannot distinguish existing from missing accounts'
+    unreliable: true
+    username_claimed: trello
+    username_unclaimed: zzq9xnoex9481

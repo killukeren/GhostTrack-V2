@@ -1,2 +1,7 @@
-requests
-phonenumbers
+requests>=2.31
+phonenumbers>=8.13
+rich>=13.0
+PyYAML>=6.0
+
+# optional, for DNS records beyond A/AAAA:
+#   pip install dnspython

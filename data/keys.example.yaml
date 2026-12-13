@@ -1,0 +1,48 @@
+# API keys used by the Google-backed modules.
+#
+# Copy this file to data/keys.yaml and fill in what you need, or point
+# GHOSTTRACK_KEYS at any file with the same shape.
+#
+# Why you cannot create these yourself
+# ------------------------------------
+# `people-pa.clients6.google.com` only accepts Google's own web keys, restricted
+# to first-party origins. A key from your own Google Cloud project is rejected
+# with 403 even when every API is enabled.
+#
+# Where the keys come from
+# ------------------------
+# They are public identifiers embedded in Google's own frontend JavaScript.
+# GHunt keeps a current copy in `ghunt/knowledge/keys.py` (MIT/AGPL project):
+#
+#   photos      -> origin https://photos.google.com
+#   geolocation -> origin https://geo-devrel-javascript-samples.web.app
+#
+# They rotate and get revoked periodically. If a lookup returns 403, refresh
+# the value. You can also extract the `photos` key yourself: open
+# https://photos.google.com while signed in, search the loaded scripts for
+# `AIzaSy`, and copy the one used by the `people-pa` calls.
+
+google:
+  photos:
+    key: ""          # required by `ghosttrack google`
+    origin: "https://photos.google.com"
+
+  geolocation:
+    key: ""          # required by `ghosttrack bssid`
+    origin: "https://geo-devrel-javascript-samples.web.app"
+
+breach:
+  # HIBP (haveibeenpwned.com) API key, paid. Only used for `breach <email>`.
+  # Without it the email check still works through HudsonRock, and HIBP is
+  # reported as skipped.
+  hibp: ""
+
+whatsapp:
+  # Optional paid provider for phone-number data. Without this block the module
+  # only resolves public invite links, because WhatsApp has no free lookup.
+  provider:
+    url: ""            # e.g. https://host/path?number={number_digits}
+    key: ""
+    key_header: "x-rapidapi-key"
+    host: ""
+    host_header: "x-rapidapi-host"
